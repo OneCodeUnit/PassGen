@@ -36,8 +36,40 @@ jobs:
       - name: Verify web Release publication
         run: dotnet publish PassGen.Web/PassGen.Web.csproj --configuration Release
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - name: Test Chromium, Firefox and WebKit
+        working-directory: tests/web
+        run: |
+          npm install
+          npx playwright install chromium firefox webkit
+          npm test
+
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: latest
+          dotnet-quality: ga
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - run: dotnet publish PassGen.Web/PassGen.Web.csproj --configuration Release
+      - name: Test Safari
+        working-directory: tests/web
+        run: |
+          sudo safaridriver --enable
+          npm install
+          npm run test:safari
+
   publish:
-    needs: test
+    needs: [test, safari]
     # В пулл-реквестах проверяем тесты и веб-публикацию, образ не публикуем.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest

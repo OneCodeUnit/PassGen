@@ -1,0 +1,13 @@
+{
+  "name": "passgen-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "node passgen.test.mjs",
+    "test:safari": "node passgen.test.mjs safari"
+  },
+  "devDependencies": {
+    "playwright": "latest",
+    "selenium-webdriver": "latest",
+    "sirv": "latest"
+  }
+}
