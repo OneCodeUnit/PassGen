@@ -7,7 +7,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import { Builder, By, until } from 'selenium-webdriver';
 import sirv from 'sirv';
 
-const root = fileURLToPath(new URL('../../PassGen.Web/bin/Release/net10.0/publish/wwwroot/', import.meta.url));
+const root = fileURLToPath(new URL('../../PassGen.Web/bin/Release/net11.0/publish/wwwroot/', import.meta.url));
 const engines = { chromium, firefox, webkit };
 
 async function openBrowser(t, name) {

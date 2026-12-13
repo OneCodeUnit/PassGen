@@ -210,7 +210,16 @@
 
     private async Task<bool> CopyAsync(string text)
     {
-        var ok = await JS.InvokeAsync<bool>("passgen.copy", text);
+        bool ok;
+        try
+        {
+            ok = await JS.InvokeAsync<bool>("passgen.copy", text);
+        }
+        catch (JSException)
+        {
+            ok = false;
+        }
+
         if (ok) AddToHistory(text);
         _ = ShowToast(ok ? "Скопировано в буфер обмена" : "Не удалось скопировать — выделите пароль вручную");
         return ok;

@@ -12,13 +12,13 @@
 ## Системные требования
 | Файл  | ОС | .NET | ПЗУ |
 | ------------- | ------------- | ------------- | ------------- |
-| PassGen.exe | Windows 10 x64 1607 и новее | [.Net 10](https://dotnet.microsoft.com/ru-ru/download) (любой вариант) | < 0.5 Мб |
-| PassGen.7z | Windows 10 x64 1607 и новее | - | ~ 120 Мб |
+| PassGen.exe | Поддерживаемая версия Windows 11 или Windows 10 LTSC/Enterprise (x64) | [Windows Desktop Runtime 11](https://dotnet.microsoft.com/ru-ru/download/dotnet/11.0) | < 0.5 Мб |
+| PassGen.7z | Поддерживаемая версия Windows 11 или Windows 10 LTSC/Enterprise (x64) | Включён в сборку | ~ 120 Мб |
 
 ### [Скачать программу](https://github.com/OneCodeUnit/PassGen/releases/latest)
 
 ## Сборка из исходников
-Для сборки используйте актуальный стабильный .NET SDK. Для запуска тестов нужен Windows Desktop Runtime 10.0. CI устанавливает его вместе с SDK 10.0 и собирает решение актуальным SDK.
+Для сборки используйте актуальный стабильный SDK .NET 11. Для запуска тестов нужен Windows Desktop Runtime 11, который устанавливается вместе с SDK на Windows.
 
 Dependabot ежемесячно проверяет NuGet-пакеты решения, версии GitHub Actions и базовые образы Docker. Обновления двух пакетов Blazor он предлагает в одном пулл-реквесте.
 

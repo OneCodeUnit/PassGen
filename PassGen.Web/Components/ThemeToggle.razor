@@ -1,4 +1,6 @@
+@using Microsoft.Extensions.Logging
 @inject IJSRuntime JS
+@inject ILogger<ThemeToggle> Logger
 
 <button type="button" class="btn btn-ghost theme-toggle" @onclick="Cycle" title="@Hint" aria-label="@Hint">
     <Icon Name="@IconName" />
@@ -15,13 +17,28 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        _theme = await JS.InvokeAsync<string>("passgen.getTheme");
-        StateHasChanged();
+        try
+        {
+            _theme = await JS.InvokeAsync<string>("passgen.getTheme");
+            StateHasChanged();
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "Не удалось прочитать тему оформления");
+        }
     }
 
     private async Task Cycle()
     {
-        _theme = _theme switch { "auto" => "light", "light" => "dark", _ => "auto" };
-        await JS.InvokeVoidAsync("passgen.setTheme", _theme);
+        var theme = _theme switch { "auto" => "light", "light" => "dark", _ => "auto" };
+        try
+        {
+            await JS.InvokeVoidAsync("passgen.setTheme", theme);
+            _theme = theme;
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "Не удалось изменить тему оформления");
+        }
     }
 }

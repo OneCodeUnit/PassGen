@@ -13,6 +13,7 @@ updates:
       blazor:
         patterns:
           - "Microsoft.AspNetCore.Components.WebAssembly*"
+          - "Microsoft.AspNetCore.Components.Gateway"
 
   - package-ecosystem: docker
     directory: /
