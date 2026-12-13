@@ -33,7 +33,7 @@ jobs:
       - name: Verify web Release publication
         run: dotnet publish PassGen.Web/PassGen.Web.csproj --configuration Release
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
 
@@ -53,7 +53,7 @@ jobs:
         with:
           dotnet-version: 11.0.x
           dotnet-quality: ga
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
 
