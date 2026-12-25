@@ -35,6 +35,25 @@ public class MainFormTests
                 Assert.All(password, c => Assert.True(char.IsAsciiDigit(c)));
                 Assert.Null(Field("_generationError"));
                 Assert.Equal(password, ((RichTextBox)Field("FieldPassword")!).Text);
+
+                int errors = 0;
+                Action report = () => errors++;
+                typeof(MainForm).GetField("_reportClipboardError", flags)!.SetValue(form, report);
+                var writer = typeof(MainForm).GetField("_writeClipboard", flags)!;
+                foreach (var name in new[] { "ButtonCopy_Click", "FieldPassword_Click" })
+                {
+                    var method = typeof(MainForm).GetMethod(name, flags)!;
+                    Action<string> busy = _ => throw new System.Runtime.InteropServices.ExternalException();
+                    writer.SetValue(form, busy);
+                    int before = errors;
+                    method.Invoke(form, [form, EventArgs.Empty]);
+                    Assert.Equal(before + 1, errors);
+                    string? copied = null;
+                    Action<string> retry = value => copied = value;
+                    writer.SetValue(form, retry);
+                    method.Invoke(form, [form, EventArgs.Empty]);
+                    Assert.Equal(password, copied);
+                }
             }
             catch (Exception ex) { failure = ex; }
         });

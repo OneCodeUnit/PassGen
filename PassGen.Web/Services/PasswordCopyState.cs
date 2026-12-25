@@ -14,11 +14,14 @@ public sealed class PasswordCopyState
 
     public void ClearIndicator() => IsCopied = false;
 
-    public async Task CopyAsync(Func<Task<bool>> copy)
+    // null означает, что запрос уже заменён другим или пароль изменился.
+    public async Task<bool?> CopyAsync(Func<Task<bool>> copy, bool isCurrent = true)
     {
-        long version = _version;
+        long version = ++_version;
+        ClearIndicator();
         bool success = await copy();
-        if (success && version == _version)
-            IsCopied = true;
+        if (version != _version) return null;
+        IsCopied = success && isCurrent;
+        return success;
     }
 }

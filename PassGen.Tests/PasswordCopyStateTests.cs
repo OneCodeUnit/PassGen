@@ -5,6 +5,18 @@ namespace PassGen.Tests;
 public class PasswordCopyStateTests
 {
     [Fact]
+    public async Task LaterHistoryCopySupersedesPendingCurrentCopy()
+    {
+        var state = new PasswordCopyState();
+        var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var first = state.CopyAsync(() => pending.Task);
+        Assert.True(await state.CopyAsync(() => Task.FromResult(true), isCurrent: false));
+        pending.SetResult(true);
+        Assert.Null(await first);
+        Assert.False(state.IsCopied);
+    }
+
+    [Fact]
     public async Task CompletedCopyMarksCurrentPassword()
     {
         var state = new PasswordCopyState();

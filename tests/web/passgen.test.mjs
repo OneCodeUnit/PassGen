@@ -36,6 +36,53 @@ async function openBrowser(t, name) {
 }
 
 const browsers = process.argv.slice(2);
+if (!browsers.length || browsers.includes('chromium')) {
+    test('clipboard and history', { timeout: 90000 }, async t => {
+        const server = createServer(sirv(root));
+        server.listen(0, '127.0.0.1');
+        await once(server, 'listening');
+        t.after(() => server.close());
+        const browser = await chromium.launch();
+        t.after(() => browser.close());
+        const page = await browser.newPage();
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.click('.result .btn-primary');
+        await page.evaluate(() => {
+            Object.defineProperty(navigator, 'clipboard', {
+                value: { writeText: () => new Promise(resolve => { window.finishCopy = resolve; }) },
+            });
+        });
+        await page.click('.history-list button');
+        await page.click('.history .btn-ghost');
+        await page.evaluate(() => window.finishCopy());
+        await page.waitForSelector('.toast[data-visible="true"]');
+        assert.equal(await page.locator('.history-pw').count(), 0);
+
+        await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
+        await page.click('button.password');
+        assert.equal(await page.locator('.history-pw').count(), 1);
+        await page.click('.result .btn-primary');
+        await page.click('button.password');
+        const copied = page.getByLabel('Пароль скопирован');
+        assert.equal(await copied.count(), 1);
+        await page.click('.history-list li:nth-child(2) button');
+        assert.equal(await copied.count(), 0);
+
+        for (const outcome of ['success', 'failure', 'exception']) {
+            const result = await page.evaluate(async mode => {
+                navigator.clipboard.writeText = async () => { throw Error('denied'); };
+                document.execCommand = () => {
+                    if (mode === 'exception') throw Error('unavailable');
+                    return mode === 'success';
+                };
+                return window.passgen.copy('test');
+            }, outcome);
+            assert.equal(result, outcome === 'success');
+            assert.equal(await page.locator('textarea').count(), 0);
+        }
+    });
+}
+
 for (const name of browsers.length ? browsers : Object.keys(engines)) {
     test(name, { timeout: 90000 }, async t => {
         const server = createServer(sirv(root));

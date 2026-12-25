@@ -7,6 +7,10 @@ namespace PassGen
     public partial class MainForm : Form
     {
         private readonly PasswordGenerator _passwordGenerator = new();
+        private Action<string> _writeClipboard = Clipboard.SetText;
+        private Action _reportClipboardError = () => MessageBox.Show(
+            "Буфер обмена недоступен. Повторите копирование.", "PassGen",
+            MessageBoxButtons.OK, MessageBoxIcon.Warning);
         private string _password = string.Empty;
         private string? _generationError;
         private int _passwordLength = 12;
@@ -107,10 +111,7 @@ namespace PassGen
         /// </remarks>
         private void ButtonCopy_Click(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(_password))
-            {
-                Clipboard.SetText(_password);
-            }
+            CopyPassword();
         }
 
         /// <summary>
@@ -137,9 +138,19 @@ namespace PassGen
         /// </remarks>
         private void FieldPassword_Click(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(_password))
+            CopyPassword();
+        }
+
+        private void CopyPassword()
+        {
+            if (string.IsNullOrEmpty(_password)) return;
+            try
             {
-                Clipboard.SetText(_password);
+                _writeClipboard(_password);
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                _reportClipboardError();
             }
         }
     }

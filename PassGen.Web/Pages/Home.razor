@@ -29,7 +29,7 @@
                     <Icon Name="@(_hidden ? "eye" : "eye-off")" />
                 </button>
                 <button type="button" class="icon-btn" @onclick="CopyCurrent" disabled="@(_error is not null)"
-                        title="Скопировать в буфер обмена" aria-label="Скопировать в буфер обмена">
+                        title="Скопировать в буфер обмена" aria-label="@(_copied ? "Пароль скопирован" : "Скопировать в буфер обмена")">
                     <Icon Name="@(_copied ? "check" : "copy")" />
                 </button>
             </div>
@@ -115,6 +115,7 @@
 
     private readonly PasswordGenerator _generator = new();
     private readonly List<string> _history = [];
+    private long _historyVersion;
     private CancellationTokenSource? _toastCts;
 
     private int _length = 16;
@@ -205,24 +206,28 @@
     private async Task CopyCurrent()
     {
         if (_error is not null) return;
-        await _copyState.CopyAsync(() => CopyAsync(_password));
+        await CopyAsync(_password);
     }
 
-    private async Task<bool> CopyAsync(string text)
+    private async Task CopyAsync(string text)
     {
-        bool ok;
+        long historyVersion = _historyVersion;
+        bool? ok = await _copyState.CopyAsync(() => WriteClipboardAsync(text), text == _password);
+        if (ok is null) return;
+        if (ok.Value && historyVersion == _historyVersion) AddToHistory(text);
+        _ = ShowToast(ok.Value ? "Скопировано в буфер обмена" : "Не удалось скопировать — выделите пароль вручную");
+    }
+
+    private async Task<bool> WriteClipboardAsync(string text)
+    {
         try
         {
-            ok = await JS.InvokeAsync<bool>("passgen.copy", text);
+            return await JS.InvokeAsync<bool>("passgen.copy", text);
         }
         catch (JSException)
         {
-            ok = false;
+            return false;
         }
-
-        if (ok) AddToHistory(text);
-        _ = ShowToast(ok ? "Скопировано в буфер обмена" : "Не удалось скопировать — выделите пароль вручную");
-        return ok;
     }
 
     private void AddToHistory(string password)
@@ -234,7 +239,11 @@
             _history.RemoveRange(HistoryLimit, _history.Count - HistoryLimit);
     }
 
-    private void ClearHistory() => _history.Clear();
+    private void ClearHistory()
+    {
+        _historyVersion++;
+        _history.Clear();
+    }
 
     private async Task ShowToast(string message)
     {

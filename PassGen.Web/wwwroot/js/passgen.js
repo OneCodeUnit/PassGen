@@ -43,11 +43,13 @@
                 area.setAttribute('readonly', '');
                 area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
                 document.body.appendChild(area);
-                area.select();
-                area.setSelectionRange(0, text.length);
-                const ok = document.execCommand('copy');
-                area.remove();
-                return ok;
+                try {
+                    area.select();
+                    area.setSelectionRange(0, text.length);
+                    return document.execCommand('copy');
+                } finally {
+                    area.remove();
+                }
             } catch {
                 return false;
             }
