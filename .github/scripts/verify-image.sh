@@ -10,6 +10,6 @@ test "$(docker exec "$container" id -u)" -ne 0
 export BASE_URL="http://$(docker port "$container" 8080/tcp)"
 curl -fsS --retry 15 --retry-delay 2 --retry-all-errors --max-time 5 "$BASE_URL/" >/dev/null
 cd tests/web
-npm install --no-package-lock --prefer-online
+npm ci
 npx --no-install playwright install --with-deps --only-shell chromium firefox webkit
 npm test
