@@ -19,7 +19,16 @@ COPY .ci-publish/ /app/
 
 FROM ${APP_SOURCE} AS selected
 
+# Rebuild Caddy with current Go and fixed transitive modules until upstream catches up.
+FROM golang:1.27-alpine AS server
+WORKDIR /build
+RUN go mod init ci.local/caddy && \
+    go get github.com/caddyserver/caddy/v2/cmd/caddy@latest golang.org/x/net@latest github.com/klauspost/compress@latest && \
+    CGO_ENABLED=0 go build -trimpath -o /caddy github.com/caddyserver/caddy/v2/cmd/caddy
+
 FROM caddy:2-alpine
+RUN apk upgrade --no-cache
+COPY --from=server /caddy /usr/bin/caddy
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 COPY --from=selected /app/wwwroot /srv
 
