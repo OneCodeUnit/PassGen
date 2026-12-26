@@ -6,3 +6,6 @@
 
 PassGen.Web/bin
 PassGen.Web/obj
+
+!.ci-publish/
+!.ci-publish/**
