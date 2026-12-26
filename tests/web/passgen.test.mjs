@@ -10,6 +10,15 @@ import sirv from 'sirv';
 const root = fileURLToPath(new URL('../../PassGen.Web/bin/Release/net11.0/publish/wwwroot/', import.meta.url));
 const engines = { chromium, firefox, webkit };
 
+async function getEndpoint(t) {
+    if (process.env.BASE_URL) return process.env.BASE_URL;
+    const server = createServer(sirv(root));
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => server.close());
+    return 'http://127.0.0.1:' + server.address().port;
+}
+
 async function openBrowser(t, name) {
     if (name === 'safari') {
         const driver = await new Builder().forBrowser('safari').build();
@@ -38,14 +47,11 @@ async function openBrowser(t, name) {
 const browsers = process.argv.slice(2);
 if (!browsers.length || browsers.includes('chromium')) {
     test('clipboard and history', { timeout: 90000 }, async t => {
-        const server = createServer(sirv(root));
-        server.listen(0, '127.0.0.1');
-        await once(server, 'listening');
-        t.after(() => server.close());
+        const endpoint = await getEndpoint(t);
         const browser = await chromium.launch();
         t.after(() => browser.close());
         const page = await browser.newPage();
-        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.goto(endpoint);
         await page.click('.result .btn-primary');
         await page.evaluate(() => {
             Object.defineProperty(navigator, 'clipboard', {
@@ -85,11 +91,8 @@ if (!browsers.length || browsers.includes('chromium')) {
 
 for (const name of browsers.length ? browsers : Object.keys(engines)) {
     test(name, { timeout: 90000 }, async t => {
-        const server = createServer(sirv(root));
-        server.listen(0, '127.0.0.1');
-        await once(server, 'listening');
-        t.after(() => server.close());
-        const url = 'http://127.0.0.1:' + server.address().port;
+        const endpoint = await getEndpoint(t);
+        const url = endpoint;
         const page = await openBrowser(t, name);
         await page.open(url);
 

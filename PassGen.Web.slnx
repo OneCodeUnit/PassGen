@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PassGen.Web/PassGen.Web.csproj" />
+  <Project Path="tests/PassGen.Web.Tests/PassGen.Web.Tests.csproj" />
+</Solution>

@@ -45,7 +45,7 @@ dotnet run --project PassGen.Web
 | `docker/Caddyfile` | Настройки Caddy: готовое сжатие (br, gzip), кэширование, заголовки безопасности, переход на `index.html` |
 | `docker-compose.yml` | Описание сервиса `passgen-web` |
 | `.dockerignore` | В сборку попадает только `PasswordGenerator.cs`, `PassGen.Web` и `docker` |
-| `.github/workflows/docker-publish.yml` | GitHub Actions: прогон тестов, затем сборка и публикация образа в `ghcr.io/onecodeunit/passgen` |
+| `.github/workflows/ci.yml` | GitHub Actions: прогон тестов, затем сборка и публикация образа в `ghcr.io/onecodeunit/passgen` |
 
 Образ собирается автоматически при пуше в `master` (теги `latest` и `sha-<коммит>`) и при пуше тега `v*` (тег с версией). В пулл-реквестах только запускаются тесты. Запуск готового образа:
 ```
@@ -61,7 +61,7 @@ docker compose up -d --build
 
 | Переменная | По умолчанию | Описание |
 | ------------- | ------------- | ------------- |
-| `PASSGEN_IMAGE` | `ghcr.io/onecodeunit/passgen:latest` | Образ контейнера (например, конкретная версия `...:v1.0.0`) |
+| `PASSGEN_IMAGE` | `ghcr.io/onecodeunit/passgen:latest` | Образ контейнера (например, конкретная версия `...:1.0.0`) |
 | `CADDY_NETWORK` | `proxy` | Имя внешней docker-сети обратного прокси |
 
 Подключите внешний Caddy и PassGen к одной существующей Docker-сети. По умолчанию используется `proxy`, имя задаётся через `CADDY_NETWORK`. В Caddyfile внешнего прокси замените `password.example.com` на свой домен.
@@ -133,3 +133,7 @@ PassGen использует `System.Security.Cryptography.RandomNumberGenerator
 5. **Скопируйте** пароль нажав на него или кнопку ![Copy](Resources/Copy.png)
 
 ![Screenshot](Resources/screenshot.png)
+
+## CI веб-приложения
+
+Решение `PassGen.Web.slnx` проверяет общий генератор и веб-сервисы без WinForms. Playwright запускает Chromium, Firefox и WebKit против контейнера Caddy. Только push тега вида `v1.2.3` публикует версию `1.2.3`. Предварительные версии не меняют latest.
