@@ -161,6 +161,7 @@
             ForceCategories: _force,
             Readable: _readable);
 
+        ClearToast();
         _copyState.PasswordChanged();
 
         // Сообщения исключений в WebAssembly урезаны (ресурсы строк), поэтому текст ошибок свой
@@ -211,6 +212,7 @@
 
     private async Task CopyAsync(string text)
     {
+        ClearToast();
         long historyVersion = _historyVersion;
         bool? ok = await _copyState.CopyAsync(() => WriteClipboardAsync(text), text == _password);
         if (ok is null) return;
@@ -245,17 +247,25 @@
         _history.Clear();
     }
 
-    private async Task ShowToast(string message)
+    private void ClearToast()
     {
         _toastCts?.Cancel();
-        _toastCts = new CancellationTokenSource();
-        var token = _toastCts.Token;
+        _toastCts = null;
+        _toast = null;
+    }
+
+    private async Task ShowToast(string message)
+    {
+        using var timer = new CancellationTokenSource();
+        _toastCts = timer;
 
         _toast = message;
         StateHasChanged();
         try
         {
-            await Task.Delay(2200, token);
+            await Task.Delay(2200, timer.Token);
+            if (_toastCts != timer) return;
+            _toastCts = null;
             _toast = null;
             _copyState.ClearIndicator();
             StateHasChanged();
@@ -266,5 +276,5 @@
         }
     }
 
-    public void Dispose() => _toastCts?.Cancel();
+    public void Dispose() => ClearToast();
 }

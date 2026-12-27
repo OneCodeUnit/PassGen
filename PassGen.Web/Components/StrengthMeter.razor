@@ -8,7 +8,7 @@
         Стойкость: <strong>@Info.Label</strong>
         @if (Info.Level != StrengthLevel.None)
         {
-            <span class="muted"> · @Info.Bits.ToString("0") бит энтропии</span>
+            <span class="muted"> · @Math.Floor(Info.Bits) бит энтропии</span>
         }
     </p>
 </div>

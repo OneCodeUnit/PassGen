@@ -64,26 +64,59 @@ if (!browsers.length || browsers.includes('chromium')) {
         await page.waitForSelector('.toast[data-visible="true"]');
         assert.equal(await page.locator('.history-pw').count(), 0);
 
-        await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
-        await page.click('button.password');
+        await page.evaluate(() => {
+            window.expected = document.querySelector('button.password').textContent;
+            navigator.clipboard.writeText = async text => { window.matchesPassword = text === window.expected; };
+        });
+        const checkCopy = async selector => {
+            await page.evaluate(() => { window.matchesPassword = false; });
+            await page.click(selector);
+            assert.equal(await page.evaluate(() => window.matchesPassword), true);
+        };
+        await checkCopy('button.password');
+        await page.click('[aria-label="Скрыть пароль"]');
+        await checkCopy('button.password');
+        await page.click('[aria-label="Показать пароль"]');
         assert.equal(await page.locator('.history-pw').count(), 1);
         await page.click('.result .btn-primary');
+        const toast = page.locator('.toast[data-visible="true"]');
+        assert.equal(await toast.count(), 0);
         await page.click('button.password');
         const copied = page.getByLabel('Пароль скопирован');
         assert.equal(await copied.count(), 1);
-        await page.click('.history-list li:nth-child(2) button');
+        await page.evaluate(() => {
+            navigator.clipboard.writeText = text => new Promise(resolve => {
+                window.matchesPassword = text === window.expected;
+                window.finishCopy = resolve;
+            });
+        });
+        await checkCopy('.history-list li:nth-child(2) button');
+        assert.equal(await copied.count(), 0);
+        assert.equal(await toast.count(), 0);
+        await page.evaluate(() => window.finishCopy());
+        await toast.waitFor();
+        assert.match(await toast.textContent(), /Скопировано/);
+        await page.evaluate(() => {
+            navigator.clipboard.writeText = async () => { throw Error('denied'); };
+            document.execCommand = () => false;
+        });
+        await page.click('button.password');
+        assert.match(await toast.textContent(), /Не удалось/);
         assert.equal(await copied.count(), 0);
 
         for (const outcome of ['success', 'failure', 'exception']) {
             const result = await page.evaluate(async mode => {
                 navigator.clipboard.writeText = async () => { throw Error('denied'); };
-                document.execCommand = () => {
+                let selected = false;
+                document.execCommand = command => {
+                    const area = document.querySelector('textarea');
+                    selected = command === 'copy' && area.value.slice(area.selectionStart, area.selectionEnd) === 'test';
                     if (mode === 'exception') throw Error('unavailable');
                     return mode === 'success';
                 };
-                return window.passgen.copy('test');
+                return { success: await window.passgen.copy('test'), selected };
             }, outcome);
-            assert.equal(result, outcome === 'success');
+            assert.deepEqual(result, { success: outcome === 'success', selected: true });
             assert.equal(await page.locator('textarea').count(), 0);
         }
     });
@@ -127,6 +160,15 @@ for (const name of browsers.length ? browsers : Object.keys(engines)) {
 
         await page.click('.result .btn-primary');
         assert.match(await page.text('.history-pw'), /^[2-9]{17}$/);
+        await page.click('.settings .options:last-child .option:last-child input');
+        await page.click('[aria-label="Увеличить длину"]');
+        assert.match(await page.text('.strength-text'), /Слабый\s*· 59 бит/);
+        await page.click(category(1));
+        await page.click(category(2));
+        await page.click(category(4));
+        await page.click('.settings .options:last-child .option:first-child input');
+        for (let i = 0; i < 8; i++) await page.click('[aria-label="Уменьшить длину"]');
+        assert.match(await page.text('.strength-text'), /Средний\s*· 60 бит/);
         await page.click('.theme-toggle');
         await page.open(url);
         assert.equal((await page.text('html[data-theme="light"] button.password')).length, 16);
