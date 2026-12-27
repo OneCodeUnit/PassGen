@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -16,12 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../../PasswordGenerator.cs" />
-    <Compile Include="../../PassGen.Tests/*.cs" Exclude="../../PassGen.Tests/MainFormTests.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../PassGen.Web/Services/PasswordGenerator.cs" Link="Shared/PasswordGenerator.cs" />
     <Compile Include="..\..\PassGen.Web\Services\PasswordStrength.cs" Link="Shared\PasswordStrength.cs" />
     <Compile Include="..\..\PassGen.Web\Services\PasswordCopyState.cs" Link="Shared\PasswordCopyState.cs" />
   </ItemGroup>

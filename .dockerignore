@@ -1,6 +1,5 @@
 # В контекст сборки попадает только то, что нужно сайту
 *
-!PasswordGenerator.cs
 !PassGen.Web/**
 !docker/**
 

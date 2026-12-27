@@ -1,12 +1,9 @@
 # Онлайн-версия PassGen: сборка Blazor WebAssembly и раздача статики через Caddy.
-# Контекст сборки - корень репозитория (проект ссылается на ../PasswordGenerator.cs).
 
 ARG APP_SOURCE=build
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
-# Сначала только проект и общий код - слой с restore кэшируется
-COPY PasswordGenerator.cs ./
 COPY PassGen.Web/PassGen.Web.csproj PassGen.Web/
 RUN dotnet restore PassGen.Web/PassGen.Web.csproj
 

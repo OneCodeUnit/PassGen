@@ -9,26 +9,21 @@
 
 Дополнительно можно отметить обязательность появления хотя бы одного символа из выбранных категорий и исключить похожие друг на друга или сложночитаемые символы.
 
-## Системные требования
-| Файл  | ОС | .NET | ПЗУ |
-| ------------- | ------------- | ------------- | ------------- |
-| PassGen.exe | Поддерживаемая версия Windows 11 или Windows 10 LTSC/Enterprise (x64) | [Windows Desktop Runtime 11](https://dotnet.microsoft.com/ru-ru/download/dotnet/11.0) | < 0.5 Мб |
-| PassGen.7z | Поддерживаемая версия Windows 11 или Windows 10 LTSC/Enterprise (x64) | Включён в сборку | ~ 120 Мб |
-
-### [Скачать программу](https://github.com/OneCodeUnit/PassGen/releases/latest)
-
 ## Сборка из исходников
-Для сборки используйте актуальный стабильный SDK .NET 11. Для запуска тестов нужен Windows Desktop Runtime 11, который устанавливается вместе с SDK на Windows.
+Для сборки и тестов нужен .NET 11 SDK.
+
+~~~sh
+dotnet build PassGen.Web.slnx
+dotnet test PassGen.Web.slnx
+dotnet publish PassGen.Web -c Release -o publish/web
+~~~
+
+В Windows для публикации можно запустить !publishWeb.bat.
 
 Dependabot еженедельно проверяет GitHub Actions, а раз в месяц — NuGet-пакеты решения и базовые образы Docker. Обе ссылки на OneCodeUnit/GitHubActions используют тег `latest`, который следует за стабильным релизом общих workflow. Обновления двух пакетов Blazor он предлагает в одном пулл-реквесте.
 
-Запустить скрипт:
-+ !publish.bat - версия программы, требующая .NET
-+ !publishNoNet.bat - версия программы, НЕ требующая .NET
-+ !publishWeb.bat - онлайн-версия (папка `publish\web`, статический сайт)
-
-## Онлайн-версия
-Проект `PassGen.Web` - сайт на Blazor WebAssembly, использующий тот же `PasswordGenerator.cs`. Пароли генерируются в браузере и никуда не отправляются. Интерфейс адаптивный (телефон, планшет, компьютер), есть светлая и тёмная темы.
+## Запуск сайта
+PassGen.Web работает на Blazor WebAssembly. Пароли генерируются в браузере и никуда не отправляются. Интерфейс адаптивный (телефон, планшет, компьютер), есть светлая и тёмная темы.
 
 Запуск для разработки:
 ```
@@ -44,7 +39,7 @@ dotnet run --project PassGen.Web
 | `Dockerfile` | Многоэтапная сборка. .NET SDK публикует сайт, Caddy собирается из исходников с актуальными зависимостями Go и раздаёт статику (порт 8080 внутри контейнера) |
 | `docker/Caddyfile` | Настройки Caddy: готовое сжатие (br, gzip), кэширование, заголовки безопасности, переход на `index.html` |
 | `docker-compose.yml` | Описание сервиса `passgen-web` |
-| `.dockerignore` | В сборку попадает только `PasswordGenerator.cs`, `PassGen.Web` и `docker` |
+| `.dockerignore` | В сборку попадает только `PassGen.Web` и `docker` |
 | `.github/workflows/ci.yml` | GitHub Actions: прогон тестов, затем сборка и публикация образа в `ghcr.io/onecodeunit/passgen` |
 
 Образ собирается и проверяется на каждом push, PR, опубликованном релизе и при ручном запуске. Публикация в GHCR выполняется только по тегу версии. Запуск готового образа:
@@ -130,10 +125,8 @@ PassGen использует `System.Security.Cryptography.RandomNumberGenerator
 
 4. **Нажмите "Новый пароль"** для генерации нового пароля. Он так же создаётся при изменении параметров.
 
-5. **Скопируйте** пароль нажав на него или кнопку ![Copy](Resources/Copy.png)
-
-![Screenshot](Resources/screenshot.png)
+5. Скопируйте пароль кнопкой копирования.
 
 ## CI веб-приложения
 
-Решение `PassGen.Web.slnx` проверяет общий генератор и веб-сервисы без WinForms. Playwright запускает Chromium, Firefox и WebKit против контейнера Caddy. Только push тега вида `v1.2.3` публикует версию `1.2.3`. Предварительные версии не меняют latest.
+Решение `PassGen.Web.slnx` проверяет генератор паролей и веб-сервисы. Playwright запускает Chromium, Firefox и WebKit против контейнера Caddy. Только push тега вида `v1.2.3` публикует версию `1.2.3`. Предварительные версии не меняют latest.
